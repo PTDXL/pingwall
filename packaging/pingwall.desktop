@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PingWall
+GenericName=Visual multi ping
+Comment=Monitor many hosts at once with colored ping tiles
+Exec=pingwall %F
+Icon=network-workgroup
+Terminal=false
+Categories=Network;Monitor;
+Keywords=ping;monitor;network;icmp;traceroute;
+StartupWMClass=pingwall
