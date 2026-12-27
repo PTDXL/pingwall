@@ -127,7 +127,7 @@ impl EventKind {
 }
 
 pub struct HistEntry {
-    pub time: chrono::DateTime<chrono::Local>,
+    pub time: jiff::ZonedDateTime,
     pub host: String,
     pub alias: String,
     pub kind: EventKind,
@@ -337,7 +337,7 @@ impl App {
         let alias = self.cfg.alias_for(host).cloned().unwrap_or_default();
         alerts::log_status(&self.cfg, host, &alias, kind.name());
         self.history.push(HistEntry {
-            time: chrono::Local::now(),
+            time: jiff::ZonedDateTime::now(),
             host: host.to_string(),
             alias,
             kind,
@@ -545,7 +545,7 @@ impl App {
         if show_popup {
             let close = self.cfg.popup_auto_close.then_some(self.cfg.popup_close_secs.max(1));
             let title = format!("{name} 🠖 {word}");
-            let ts = chrono::Local::now().format("%H:%M:%S");
+            let ts = jiff::ZonedDateTime::now().strftime("%H:%M:%S");
             let body = if name != host { format!("{host} is {word} ({ts})") } else { format!("Host is {word} ({ts})") };
             alerts::popup(&title, &body, close);
         }
@@ -556,7 +556,7 @@ impl App {
             alerts::play_sound(&self.cfg.sound_down_file, false);
         }
         if self.cfg.email_enabled {
-            let ts = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
+            let ts = jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S");
             let subject = format!("PingWall: {name} is {word}");
             let body = format!("{name} ({host}) changed status to {word} at {ts}.\n\n-- PingWall");
             let _ = alerts::send_email(&self.cfg, subject, body);
@@ -1335,7 +1335,7 @@ impl App {
             1 => rows.sort_by(|a, b| a.host.cmp(&b.host)),
             2 => rows.sort_by(|a, b| a.alias.cmp(&b.alias)),
             3 => rows.sort_by_key(|e| e.kind.name()),
-            _ => rows.sort_by_key(|e| e.time),
+            _ => rows.sort_by(|a, b| a.time.cmp(&b.time)),
         }
         if hw.sort_desc {
             rows.reverse();
@@ -1370,7 +1370,7 @@ impl App {
                         }
                         ui.end_row();
                         for e in &rows {
-                            ui.label(e.time.format("%Y-%m-%d %H:%M:%S").to_string());
+                            ui.label(e.time.strftime("%Y-%m-%d %H:%M:%S").to_string());
                             ui.label(&e.host);
                             ui.label(&e.alias);
                             let c = match e.kind {
@@ -1391,7 +1391,7 @@ impl App {
                 let q = |s: &str| if d == "," && s.contains(',') { format!("\"{s}\"") } else { s.to_string() };
                 out.push_str(&format!(
                     "{}{d}{}{d}{}{d}{}\n",
-                    e.time.format("%Y-%m-%d %H:%M:%S"),
+                    e.time.strftime("%Y-%m-%d %H:%M:%S"),
                     q(&e.host),
                     q(&e.alias),
                     e.kind.name()

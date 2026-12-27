@@ -1,50 +1,59 @@
 # PingWall
 
-Een visuele multi-ping-monitor voor Linux, gebaseerd op het concept van
-[vmPing](https://github.com/R-Smith/vmPing) (MIT). Geschreven in Rust met egui.
-Draait native op Wayland en X11, zonder root.
+A visual multi-host ping monitor for Linux, based on the concept of
+[vmPing](https://github.com/R-Smith/vmPing) (MIT). Written in Rust with egui.
+Runs natively on Wayland and X11, without root.
 
-## Installeren
+## Installation
+
+You need Linux and Rust 1.95 or newer (via [rustup](https://rustup.rs)).
 
 ```bash
 ./install.sh
 ```
 
-Dit bouwt een release-versie, zet `pingwall` in `~/.local/bin` en voegt een launcher toe aan het app-menu.
+This builds a release version, puts `pingwall` in `~/.local/bin` and adds a launcher to the app menu.
 
-## Functies
+## Features
 
-- Raster van probe-tegels; het aantal kolommen stel je in met een schuifregelaar (1–10). Tegels kleuren groen (up), rood (down), oranje (indeterminate/error), geel (slow) of grijs (inactive).
-- Probe-types: **Ping** (ICMP, IPv4/IPv6), **TCP-poort** (`host:poort`, `[v6]:poort`), **DNS lookup** (forward en reverse) en **Traceroute**. Typ `/` in een leeg veld of klik op het type-label om te wisselen.
-- Per tegel: uitvoer die je kunt selecteren en kopiëren, Sent/Received/Lost, alias, isolated view (eigen venster), slepen om te herordenen, sluiten.
-- Comment-tegels (`# tekst`) en labels per host (`host # label`).
-- Start/Stop All, Multi-input (F2), Favorieten met groepen, Aliassen.
-- Status history (F12) met filter, sorteren en export naar CSV, tab of spatie.
-- Traceroute-venster (Ctrl+T), Flood host (Ctrl+F), nieuw venster (Ctrl+N), Help (F1), Options (F10).
-- Options: interval, timeout, down-drempel, detectie van hoge latency (dynamic/fixed), TTL, pakketgrootte of eigen data, Don't Fragment, popups (desktopmeldingen), e-mail (SMTP/STARTTLS), geluiden, logging (per host en statuswijzigingen), always on top, startgedrag, thema's met eigen kleuren.
-- Command line: `pingwall [-i interval] [-w timeout] [-minimized] [host…] [bestand…]`
+- Grid of probe tiles; set the number of columns with a slider (1–10). Tiles turn green (up), red (down), orange (indeterminate/error), yellow (slow) or grey (inactive).
+- Probe types: **Ping** (ICMP, IPv4/IPv6), **TCP port** (`host:port`, `[v6]:port`), **DNS lookup** (forward and reverse) and **Traceroute**. Type `/` in an empty field or click the type label to switch.
+- Per tile: output you can select and copy, Sent/Received/Lost, alias, isolated view (separate window), drag to reorder, close.
+- Comment tiles (`# text`) and labels per host (`host # label`).
+- Start/Stop All, Multi-input (F2), Favorites with groups, Aliases.
+- Status history (F12) with filtering, sorting and export to CSV, tab- or space-separated text.
+- Traceroute window (Ctrl+T), Flood host (Ctrl+F), new window (Ctrl+N), Help (F1), Options (F10).
+- Options: interval, timeout, down threshold, high latency detection (dynamic/fixed), TTL, packet size or custom data, Don't Fragment, popups (desktop notifications), email (SMTP/STARTTLS), sounds, logging (per host and status changes), always on top, startup behavior, themes with custom colors.
+- Command line: `pingwall [-i interval] [-w timeout] [-minimized] [host…] [file…]`
 
-## Hoe het werkt
+## How it works
 
-ICMP gaat via *ping sockets* (`SOCK_DGRAM`/`IPPROTO_ICMP`). Daarvoor hoef je geen root te zijn,
-zolang `net.ipv4.ping_group_range` jouw groep bevat (dat is de standaard op Fedora).
-Meldingen als "TTL expired" en "host onbereikbaar" komen uit de error-queue van de socket (`IP_RECVERR`).
-Op dezelfde manier werkt traceroute.
+ICMP uses *ping sockets* (`SOCK_DGRAM`/`IPPROTO_ICMP`). These do not require root,
+as long as `net.ipv4.ping_group_range` includes your group (the default on Fedora).
+Messages such as "TTL expired" and "host unreachable" come from the socket's error queue (`IP_RECVERR`).
+Traceroute works the same way.
 
-Instellingen, favorieten en aliassen staan in `~/.config/pingwall/config.json` (modus 600).
+Settings, favorites and aliases are stored in `~/.config/pingwall/config.json` (mode 600).
 
-## Verschillen met vmPing
+## Differences from vmPing
 
-- Popups zijn desktopmeldingen (`notify-send`). Op Wayland kan een app zelf geen vensters rechtsonder op het scherm plaatsen.
-- Geen system tray: GNOME heeft standaard geen tray.
-- De vensterpositie bepaalt de compositor (Wayland).
-- Een flood telt ook de ontvangen replies en toont de pakketten per seconde.
+- Popups are desktop notifications (`notify-send`). On Wayland, an app cannot place its own windows in the bottom-right corner of the screen.
+- No system tray: GNOME does not have one by default.
+- The compositor decides the window position (Wayland).
+- A flood also counts the replies received and shows the packets per second.
 
-## Ontwikkelen
+## Development
 
 ```bash
 cargo run -- -i 1 10.10.10.1 1.1.1.1 example.com:443
 ```
 
-Hulpmiddel voor debugging: `PINGWALL_SCREENSHOT=/pad/shot.ppm` (optioneel met `PINGWALL_SCREENSHOT_DELAY=6`
-en `PINGWALL_DEBUG_OPEN=options:email,trace:1.1.1.1,history`) maakt een screenshot en sluit de app daarna af.
+Debugging aid: `PINGWALL_SCREENSHOT=/path/shot.ppm` (optionally with `PINGWALL_SCREENSHOT_DELAY=6`
+and `PINGWALL_DEBUG_OPEN=options:email,trace:1.1.1.1,history`) takes a screenshot and then closes the app.
+
+## License
+
+PingWall is released under the [MIT License](LICENSE).
+
+The concept comes from [vmPing](https://github.com/R-Smith/vmPing) by Ryan Smith (also MIT). PingWall is an
+independent implementation and contains no vmPing code. The Rust crates it uses have their own licenses.

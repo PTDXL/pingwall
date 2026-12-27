@@ -114,14 +114,14 @@ fn append(dir: &Path, file: &str, line: &str) {
 
 pub fn log_output(cfg: &Config, host: &str, line: &str) {
     if cfg.log_output && !cfg.log_folder.is_empty() {
-        let date = chrono::Local::now().format("%Y-%m-%d");
+        let date = jiff::ZonedDateTime::now().strftime("%Y-%m-%d");
         append(Path::new(&cfg.log_folder), &format!("{}.txt", safe_name(host)), &format!("{date} {line}"));
     }
 }
 
 pub fn log_status(cfg: &Config, host: &str, alias: &str, status: &str) {
     if cfg.log_status && !cfg.log_folder.is_empty() {
-        let ts = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
+        let ts = jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S");
         append(
             Path::new(&cfg.log_folder),
             "pingwall-status.txt",
