@@ -6,6 +6,8 @@ Draait native op Wayland en X11, zonder root.
 
 ## Installeren
 
+Je hebt Linux en Rust 1.95 of nieuwer nodig (via [rustup](https://rustup.rs)).
+
 ```bash
 ./install.sh
 ```
@@ -48,3 +50,10 @@ cargo run -- -i 1 10.10.10.1 1.1.1.1 example.com:443
 
 Hulpmiddel voor debugging: `PINGWALL_SCREENSHOT=/pad/shot.ppm` (optioneel met `PINGWALL_SCREENSHOT_DELAY=6`
 en `PINGWALL_DEBUG_OPEN=options:email,trace:1.1.1.1,history`) maakt een screenshot en sluit de app daarna af.
+
+## Licentie
+
+PingWall valt onder de [MIT-licentie](LICENSE).
+
+Het concept komt van [vmPing](https://github.com/R-Smith/vmPing) van Ryan Smith (ook MIT). PingWall is een
+onafhankelijke implementatie en bevat geen code van vmPing. De gebruikte Rust-crates hebben hun eigen licenties.

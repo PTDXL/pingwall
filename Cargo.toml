@@ -2,6 +2,10 @@
 name = "pingwall"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.95"
+description = "Visual multi-host ping monitor for Linux"
+license = "MIT"
+repository = "https://github.com/PTDXL/pingwall"
 
 [dependencies]
 chrono = "0.4.45"
@@ -10,11 +14,11 @@ dirs = "7.0.0"
 dns-lookup = "4.0.2"
 eframe = "0.37.0"
 egui = "0.37.0"
-lettre = { version = "0.11.24", default-features = false, features = ["smtp-transport", "builder", "hostname", "rustls-tls"] }
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "builder", "hostname", "rustls-tls"] }
 libc = "0.2.191"
 rfd = "0.18.0"
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 socket2 = "0.6.5"
 
 [profile.release]
