@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum IntervalUnit {
@@ -222,6 +222,22 @@ impl Default for Config {
     }
 }
 
+/// Write a file that only the owner can read. The config can hold an SMTP
+/// password, so the mode is set before any content is written.
+fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(path)?;
+    // `mode` only applies to new files: also tighten an existing one.
+    f.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+    f.write_all(data)
+}
+
 impl Config {
     pub fn path() -> PathBuf {
         dirs::config_dir()
@@ -248,11 +264,7 @@ impl Config {
         if let Some(d) = p.parent() {
             std::fs::create_dir_all(d)?;
         }
-        std::fs::write(&p, serde_json::to_string_pretty(self).unwrap_or_default())?;
-        // The file can hold an SMTP password: keep it private.
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
-        Ok(())
+        write_private(&p, serde_json::to_string_pretty(self).unwrap_or_default().as_bytes())
     }
 
     pub fn interval_secs(&self) -> u64 {
@@ -284,5 +296,31 @@ impl Config {
 
     pub fn alias_for(&self, host: &str) -> Option<&String> {
         self.aliases.get(&host.trim().to_lowercase())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::write_private;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn write_private_is_owner_only() {
+        let dir = std::env::temp_dir().join(format!("pingwall-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mode = |p: &std::path::Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
+
+        let new = dir.join("new.json");
+        write_private(&new, b"secret").unwrap();
+        assert_eq!(mode(&new), 0o600);
+
+        let old = dir.join("old.json");
+        std::fs::write(&old, "previous, longer content").unwrap();
+        std::fs::set_permissions(&old, std::fs::Permissions::from_mode(0o644)).unwrap();
+        write_private(&old, b"secret").unwrap();
+        assert_eq!(mode(&old), 0o600);
+        assert_eq!(std::fs::read(&old).unwrap(), b"secret");
+
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -138,7 +138,7 @@ impl Ctx {
         self.repaint.request_repaint();
     }
     fn line(&self, s: impl Into<String>) {
-        let ts = chrono::Local::now().format("%H:%M:%S");
+        let ts = jiff::ZonedDateTime::now().strftime("%H:%M:%S");
         self.send(Msg::Line(self.id, format!("[{ts}] {}", s.into())));
     }
     fn stopped(&self) -> bool {
